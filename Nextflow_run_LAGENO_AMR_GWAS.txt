@@ -1,0 +1,581 @@
+use https://platform.dnanexus.com/panx/tool/app/ttyd
+copy and modify two scripts from 'JacobWilliams' folder on DNAnexus 'confluence-concept1-analysis' project, upload to 'xiaosonghuang' folder
+
+dx run app-swiss-army-knife \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/SFBCS_NC_BCFR/SFBCS_NC_BCFR_AffyHuman6_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/PUR/PUR_BCGG_AffyAxiom_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/MEC/MEC_2stage_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/LACRN/LACRN_2stage_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/HCHS_SOL/HCHS_SOL_AffyAxiom_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/GuateCancer/GuateCancer_Oncoarray_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/CAMA_Mexico/CAMA_Mexico_Oncoarray_Pheno_DataFreeze1.csv \
+-iin=project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/COLUMBUS_2stage_Pheno_DataFreeze1.csv \
+-iin=project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Scripts/LAGENO_Pooled_Phenotype_AMR_specific_Processing.R \
+-iin=project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Scripts/LAGENO_Pooled_Phenotype_AMR_specific_Processing.sh \
+-icmd="chmod +x LAGENO_Pooled_Phenotype_AMR_specific_Processing.sh && bash LAGENO_Pooled_Phenotype_AMR_specific_Processing.sh" \
+--destination confluence-concept-1-analyses:xiaosonghuang/Data1/ \
+--instance-type mem1_ssd1_v2_x2 \
+-y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/CAMA_MEXICO/CAMA-MEXICO_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/CAMA_MEXICO/CAMA-MEXICO_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/CAMA_MEXICO/CAMA-MEXICO_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/CAMA_Mexico_Onco_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/CAMA_Mexico_Onco_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/CAMA_Mexico_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Genotype/CAMA-MEXICO_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Genotype/CAMA-MEXICO_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Genotype/CAMA-MEXICO_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/CAMA_Mexico_Onco_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/CAMA_Mexico_Onco_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/CAMA_Mexico_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Genotype/CAMA-MEXICO_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Genotype/CAMA-MEXICO_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Genotype/CAMA-MEXICO_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/CAMA_MEXICO/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/CAMA_Mexico_Onco_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/CAMA_Mexico_Onco_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/CAMA_Mexico_AMR/ --brief -y
+
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/SFBCS_NC_BCFR_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/SFBCS_NC_BCFR_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/SFBCS_NC-BCFR_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/SFBCS_NC_BCFR_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/SFBCS_NC_BCFR_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/SFBCS_NC-BCFR_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Genotype/SFBCS_NC-BCFR_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/SFBCS_NC-BCFR/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/SFBCS_NC_BCFR_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/SFBCS_NC_BCFR_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/SFBCS_NC-BCFR_AMR/ --brief -y
+
+# ERROR: all phenotypes have less than 10 cases.
+
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/COLUMBUS/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/COLUMBUS/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/Columbus_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/Columbus_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/COLUMBUS_AMR2/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/COLUMBUS/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/COLUMBUS/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/Columbus_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/Columbus_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/COLUMBUS_AMR2/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/phenotype_data/existing_gwas/COLUMBUS/REGENIE-Step1-Genotypes-prediction-Input/all.dose.filter.pruned.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/COLUMBUS/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/COLUMBUS/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/Columbus_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/Columbus_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/COLUMBUS_AMR2/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/GuateCancer_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/GuateCancer_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/GuateCancer_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/GuateCancer_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/GuateCancer_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/GuateCancer_AMR/ --brief -y
+
+# ERROR: all phenotypes have less than 10 cases.
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Genotype/GuateCancer_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/GuateCancer/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/GuateCancer_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/GuateCancer_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/GuateCancer_AMR/ --brief -y
+
+# ERROR: all phenotypes have less than 10 cases.
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/LACRN/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/LACRN/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/LACRN_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/LACRN_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/LACRN_AMR1/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/LACRN/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/LACRN/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/LACRN_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/LACRN_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/LACRN_AMR1/ --brief -y
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/genotype_data/Existing-GWAS/LACRN/LACRN_MAF005Rsq098_merged.Cid.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/LACRN/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/LACRN/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/LACRN_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data1/LACRN_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/LACRN_AMR1/ --brief -y
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/MEC_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/MEC_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/MEC_AMR/ --brief -y
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/MEC_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/MEC_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/MEC_AMR/ --brief -y
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Genotype/MEC_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/MEC/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/MEC_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/MEC_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/MEC_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/HCHS_SOL_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/HCHS_SOL_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/HCHS_SOL_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/HCHS_SOL_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/HCHS_SOL_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/HCHS_SOL_AMR/ --brief -y
+
+# ERROR: all phenotypes have less than 10 cases.
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Genotype/HCHS_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/HCHS_SOL/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/HCHS_SOL_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/HCHS_SOL_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/HCHS_SOL_AMR/ --brief -y
+
+# ERROR: all phenotypes have less than 10 cases.
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=Overall \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/PUR_BCGG_Overall_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/PUR_BCGG_Overall_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/PURBCGG_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Positive \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/PUR_BCGG_ER_Positive_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/PUR_BCGG_ER_Positive_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/PURBCGG_AMR/ --brief -y
+
+
+dx run applet-J3264V04kqq6GZKYYbB4jY58 \
+    -i nextflow_run_opts="-profile docker -queue-size 250" \
+    -i outdir=ER_Negative \
+    -i preserve_cache=false \
+    -i nextflow_soft_confs=/tools/nf-gwas-applet/configs/2cpuForStep2_loocv_report.config \
+    -i nextflow_pipeline_params="--project confluence_concept_1_amr_xh \
+    --container ghcr.io/confluence-breast-cancer-consortia/nf-gwas:regenie4.1-bgenix \
+    --genotypes_prediction_bed dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.bed \
+    --genotypes_prediction_bim dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.bim \
+    --genotypes_prediction_fam dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Genotype/PURBCGG_hwe-updated.fam \
+    --genotypes_association dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Imputation/chr*.dose.filter.bgen \
+    --regenie_sample_file dx://project-J052V38429B9KGYffJb6F176:/imputed_data/Existing-GWAS/PURBCGG/Imputation/chr1.dose.filter.bgen.samples \
+    --association_build hg38 --genotypes_association_format bgen \
+    --phenotypes_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/PUR_BCGG_ER_Negative_Pooled_Phenotypes_AMR.txt \
+    --phenotypes_columns Status --phenotypes_binary_trait true \
+    --covariates_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Data/PUR_BCGG_ER_Negative_Pooled_Covariates_AMR.txt \
+    --covariates_columns PC1,PC2,PC3,PC4,PC5,PC6,PC7,PC8,PC9,PC10 --regenie_test additive --prune_enabled true \
+    --prune_maf 0.05 --qc_maf 0.02 --qc_mac 0 --qc_geno 0.05 --qc_hwe 0 --qc_mind 0.05 --regenie_min_mac 30 \
+    --regenie_min_imputation_score 0.2 --annotation_min_log10p 2 \
+    --rsids_filename dx://project-GzJXf184kqq1512KkxGJ6f3Y:/data-annotation/rsids-v154-hg38.index.gz" \
+    --destination project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/PURBCGG_AMR/ --brief -y
+
+
+root@job-J5B19b84kqq86vv539gF3pq1:~# dx mv project-GzJXf184kqq1512KkxGJ6f3Y:/xiaosonghuang/Results/LACRN_AMR1/Overall/results/Status.regenie.gz project-GzJXf184kqq1512KkxGJ6f3Y:/amr-specific/overall/
